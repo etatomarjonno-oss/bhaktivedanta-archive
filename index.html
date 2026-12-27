@@ -151,7 +151,7 @@ TITLES[0]='বিষাদ যোগ';
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const $=id=>document.getElementById(id),book=$('book'),sheet=$('sheet'),bar=$('hl'),root=document.documentElement,body=document.body;
 const el=(t,x,c,f)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;if(f)e.onclick=f;return e};
-let H=get('g2h',{}),N=get('g1n',{}),B=get('g1bm',{}),i=-1,mode='home',fs=get('fs2',11),pg=get('pg',.35),lh=get('lh',1.9),pad=get('pad',22),br=get('br',100),pending=[];
+let BOOK='lib',H=get('g2h',{}),N=get('g1n',{}),B=get('g1bm',{}),i=-1,mode='home',fs=get('fs2',11),pg=get('pg',.35),lh=get('lh',1.9),pad=get('pad',22),br=get('br',100),pending=[];
 let th=get('th','light');th={paper:'light',night:'dark'}[th]||th;
 const look=()=>{root.dataset.t=th;body.style.setProperty('--fs',fs*4/3+'px');body.style.setProperty('--lh',lh);body.style.setProperty('--pad',pad+'px');body.style.setProperty('--pg',pg+'em');$('dim').style.opacity=(100-br)/130};look();
 const close=()=>sheet.style.display='none';
@@ -193,12 +193,16 @@ const favs=()=>all((v,n,c)=>B[v.k]?[{v,n,c}]:[]);
 function showFavs(){screen('list','FAVOURITES');const d=el('article','','page'),l=favs();d.append(el('h1','প্রিয় শ্লোকসমূহ'));
  if(!l.length)d.append(el('p','এখনো কোনো প্রিয় শ্লোক নেই। শ্লোক খুলে উপরে ☆ চাপুন।'));
  l.forEach(({v,n,c})=>{const b=el('button','','item',()=>show(c,n));b.append(el('b','★ '+where(c,v)),el('div',v.a));if(N[v.k])b.append(el('div','✎ '+N[v.k],'own'));d.append(b)});book.replaceChildren(d)}
-function contents(){screen('home');i=-1;const d=el('article','','page');const fav=favs();const brand=el('div','','brand');brand.append(el('h1','GITA Bengali'),el('span','My Library'));
+function gitaContents(){BOOK='gita';screen('home');i=-1;const d=el('article','','page');const fav=favs();const brand=el('div','','brand');brand.append(el('h1','GITA Bengali'),el('span','My Library'));
   d.append(brand,el('button','⌕  খুঁজুন…','nb search',search),card(3,'★','প্রিয় শ্লোকসমূহ',fav.length?BN(fav.length)+'টি · '+fav.slice(0,3).map(f=>where(f.c,f.v)).join('; '):'শ্লোকের উপরে ☆ চাপলে এখানে জমা হবে',showFavs));
  const last=get('g2pos',null),lc=get('g3ch',0);if(last!==null&&CH[lc]&&CH[lc][last])d.append(card(2,'▶','সর্বশেষ পড়া হয়েছে','অধ্যায় '+BN(lc+1)+', '+CH[lc][last].t+' · '+BN(Math.round((last+1)/CH[lc].length*100))+'%',()=>show(lc,last)));
 const front=k=>d.append(card(k+1,'❖',FRONT[k][0],FRONT[k][1][0][1].map(x=>x[0]).join(''),()=>showFront(k)));
  [0,1,2,3].forEach(front);CH.forEach((a,c)=>d.append(card(c,BN(c+1),fullName(c),a[0].a,()=>show(c,0))));[4,5,6].forEach(front);
  d.append(el('button','About','item',()=>open('About',el('p','শ্রী শ্রী রাধারমণ মন্দির, ইসকন উত্তরা'))));book.replaceChildren(d)}
+function library(){BOOK='lib';screen('home');i=-1;const d=el('article','','page');const brand=el('div','','brand');brand.append(el('h1','ভক্তিবেদান্ত আর্কাইভ'),el('span','বাংলা'));d.append(brand,el('button','⌕  খুঁজুন…','nb search',search));
+  [['ভগবদ্গীতা যথাযথ','ভগবদ্গীতা',()=>gitaContents()],['ঈশোপনিষদ','ঈশোপনিষদ',()=>bookPage('ঈশোপনিষদ')],['শ্রীমদ্ভাগবত','শ্রীমদ্ভাগবত',()=>bookPage('শ্রীমদ্ভাগবত')],['শ্রী চৈতন্যচরিতামৃত','শ্রী চৈতন্যচরিতামৃত',()=>bookPage('শ্রী চৈতন্যচরিতামৃত')],['উপদেশামৃত','উপদেশামৃত',()=>bookPage('উপদেশামৃত')],['ভক্তিরসামৃতসিন্ধু','ভক্তিরসামৃতসিন্ধু',()=>bookPage('ভক্তিরসামৃতসিন্ধু')]].forEach(([t,s,f],k)=>d.append(card(k,'❖',t,s,f)));
+  book.replaceChildren(d)}
+function bookPage(name){BOOK=name;screen('list',name);const d=el('article','','page');d.append(el('h1',name),el('p','এই গ্রন্থের অধ্যায় ও বিভাগ শীঘ্রই যুক্ত হবে।'));book.replaceChildren(d)}
 function chapter(c){screen('list','অধ্যায় '+BN(c+1));C=c;i=0;const d=el('article','','page'),g=el('div','','row');CH[c].forEach((v,n)=>g.append(el('button',num(v)+(B[v.k]?' ★':''),'nb',()=>show(c,n))));d.append(el('h1',fullName(c)),g);book.replaceChildren(d)}
 function showFront(k){screen('front',FRONT[k][0]);F=k;i=0;const d=fpage(k);book.replaceChildren(d);d.scrollTop=get('g2f'+k,0)}
 function chrome(){const a=CH[C],v=a[i],p=Math.round((i+1)/a.length*100);$('title').textContent='অধ্যায় '+BN(C+1)+', '+v.t;$('bm').textContent=B[v.k]?'★':'☆';$('prog').firstChild.style.width=p+'%';$('pct').textContent=p+'% · Chapter '+(C+1)+' of '+CH.length;
@@ -269,10 +273,10 @@ function settings(){const lab=t=>el('div',t,'lab'),row=(...k)=>{const r=el('div'
  lab('MARGINS'),picks([['Narrow',12],['Medium',22],['Wide',36]],pad,v=>{pad=v;set('pad',v)}),
  lab('PARA GAP'),picks([['Less',.15],['Normal',.35],['More',1]],pg,v=>{pg=v;set('pg',v)}),
  lab('LINE GAP'),picks([['Compact',1.7],['Normal',1.9],['Relaxed',2.2]],lh,v=>{lh=v;set('lh',v)}));sheet.className='set';sheet.style.display='flex'}
-$('back').onclick=()=>contents();$('aa').onclick=settings;$('note').onclick=editNote;
+$('back').onclick=()=>BOOK==='gita'&&mode!=='home'?gitaContents():library();$('aa').onclick=settings;$('note').onclick=editNote;
 $('bm').onclick=()=>{const k=CH[C][i].k;B[k]=!B[k];set('g1bm',B);chrome()};
 $('all').onclick=()=>{const g=el('div','','row');CH[C].forEach((v,n)=>g.append(el('button',num(v),'nb'+(n===i?' on':''),()=>show(C,n))));open('অধ্যায় '+BN(C+1)+': শ্লোক বাছুন',g)};
-$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);$('dh').onclick=contents;$('ds').onclick=search;$('dn').onclick=mine;$('dc').onclick=()=>chapter(get('g3ch',0));
-contents();splash();
+$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);$('dh').onclick=library;$('ds').onclick=search;$('dn').onclick=mine;$('dc').onclick=()=>chapter(get('g3ch',0));
+library();splash();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
