@@ -108,6 +108,33 @@ footer #all{grid-row:3;justify-self:start;height:26px;font-size:11px}footer #pct
 .nw{white-space:nowrap}
 .tool.ok{background:var(--acc);color:var(--card)}
 
+
+/* ===== Desktop layout (ডেস্কটপ/ল্যাপটপ) — মোবাইল লেআউট অপরিবর্তিত ===== */
+@media (min-width:900px){
+  html,body{height:100%}
+  body{overflow:hidden}
+  .frame{width:100vw;height:100vh;aspect-ratio:auto}
+  .page{padding:24px 6vw 40px;font-size:calc(var(--fs,19px)*1.25);line-height:var(--lh,1.9)}
+  .page>*{max-width:min(64em,100%)}
+  .page h1{font-size:44px}
+  .page .brand h1{font-size:34px}
+  .card{max-width:100%}
+  .card b{font-size:24px}
+  .card small{font-size:16px;-webkit-line-clamp:3}
+  .s{font-size:1.35em}
+  #sheet,#hl{max-width:720px;left:50%;right:auto;transform:translateX(-50%);border-radius:22px;bottom:24px}
+  #sheet{max-height:70%}
+  #sheet.set{max-height:40%}
+  body.read footer{grid-template-columns:auto 1fr auto;gap:8px 16px;padding:10px 4vw 14px}
+  body.read footer #prog{grid-column:1/-1}
+  footer #prev,footer #next{height:42px;font-size:14px;min-width:90px}
+  footer .nb{height:42px;font-size:14px}
+  #prev,#next{width:84px;height:84px;font-size:17px}
+  .wheel{width:12%}
+  .wheel span{font-size:min(4vw,4vh)}
+}
+@media (min-width:900px) and (max-width:1200px){.page>*{max-width:52em}}
+@media (min-width:1600px){.page>*{max-width:72em}}
 </style></head><body>
 <header><button class="nb" id="back" aria-label="Back">‹</button><span id="title"></span><button class="nb v" id="note" aria-label="Note">✎</button><button class="nb" id="aa">Aa</button><button class="nb v" id="bm" aria-label="Bookmark">☆</button></header>
 <main id="book"></main>
